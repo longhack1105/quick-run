@@ -1,0 +1,35 @@
+.vscode/**
+.vscode-test/**
+.workbuddy-ai/**
+.git/**
+.gitignore
+.github/**
+src/**
+scripts/**
+test/**
+docs/**
+esbuild.mjs
+tsconfig.json
+package-lock.json
+*.vsix
+*.ts
+*.map
+
+# Keep built assets, drop their sources
+media/icon.svg
+
+# node-pty runtime for Windows x64 only (vsce collects production deps automatically)
+node_modules/node-addon-api/**
+node_modules/node-pty/build/**
+node_modules/node-pty/deps/**
+node_modules/node-pty/src/**
+node_modules/node-pty/scripts/**
+node_modules/node-pty/third_party/**
+node_modules/node-pty/typings/**
+node_modules/node-pty/binding.gyp
+node_modules/node-pty/README.md
+node_modules/node-pty/**/*.map
+node_modules/node-pty/**/*.test.js
+node_modules/node-pty/**/*.pdb
+node_modules/node-pty/prebuilds/darwin-*/**/*
+node_modules/node-pty/prebuilds/win32-arm64/**/*

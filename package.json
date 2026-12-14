@@ -1,0 +1,209 @@
+{
+  "name": "quick-run",
+  "displayName": "Quick Run — PowerShell Panel",
+  "description": "Bảng PowerShell chỉ chạy khi chọn bộ từ dropdown; mỗi lần chạy hủy các lệnh trước đó.",
+  "version": "1.0.6",
+  "publisher": "quickrun",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "powershell",
+    "terminal",
+    "workspace",
+    "quick run",
+    "sidebar"
+  ],
+  "icon": "media/icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onView:quickRun.panel",
+    "onCommand:quickRun.open",
+    "onCommand:quickRun.restart",
+    "onCommand:quickRun.runItem"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Quick Run khởi chạy PowerShell và thực thi lệnh, nên không hoạt động trong workspace chưa được tin cậy."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Quick Run cần một thư mục workspace thực trên ổ đĩa để chạy PowerShell."
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "quickRun",
+          "title": "Quick Run",
+          "icon": "media/quick-run.svg"
+        }
+      ]
+    },
+    "views": {
+      "quickRun": [
+        {
+          "type": "webview",
+          "id": "quickRun.panel",
+          "name": "PowerShell",
+          "contextualTitle": "Quick Run",
+          "icon": "media/quick-run.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "quickRun.open",
+        "title": "Mở bảng Quick Run",
+        "category": "Quick Run",
+        "icon": "$(play-circle)"
+      },
+      {
+        "command": "quickRun.restart",
+        "title": "Khởi động lại PowerShell",
+        "category": "Quick Run",
+        "icon": "$(debug-restart)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "quickRun.open",
+          "group": "navigation@100",
+          "when": "true"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Quick Run",
+      "properties": {
+        "quickRun.command": {
+          "type": "string",
+          "default": "powershell.exe -NoLogo",
+          "order": 1,
+          "markdownDescription": "Lệnh dùng để khởi chạy PowerShell trong bảng Quick Run. Ví dụ: `powershell.exe -NoLogo` hoặc `pwsh.exe -NoLogo -NoProfile`. Đường dẫn có dấu cách hãy đặt trong dấu ngoặc kép."
+        },
+        "quickRun.workspacePath": {
+          "type": "string",
+          "default": "${workspaceFolder}",
+          "order": 2,
+          "deprecationMessage": "Đã chuyển thành workspacePath trong từng bộ quickRun.items. Chỉ dùng làm fallback cho cấu hình cũ.",
+          "markdownDescription": "Thiết lập cũ. Từ bản 1.0.3, nơi chạy PowerShell nằm ở `quickRun.items[n].workspacePath`; `${ws}` luôn là thư mục VS Code đang mở. Giá trị này chỉ được dùng khi chưa có `quickRun.items`."
+        },
+        "quickRun.items": {
+          "type": "array",
+          "default": [
+            {
+              "title": "Workspace",
+              "startupCommand": "",
+              "pasteText": "Write-Host \"Workspace: ${ws}\"",
+              "workspacePath": "${workspaceFolder}",
+              "delay": 500
+            }
+          ],
+          "order": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "startupCommand",
+              "pasteText",
+              "workspacePath"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Tên hiển thị trong dropdown của bảng Quick Run."
+              },
+              "startupCommand": {
+                "type": "string",
+                "description": "Lệnh PowerShell chạy trước khi dán. Để trống nếu không cần. ${ws} là VS Code workspaceFolder."
+              },
+              "pasteText": {
+                "type": "string",
+                "description": "Nội dung dán vào PowerShell sau Startup Command. ${ws} là VS Code workspaceFolder."
+              },
+              "workspacePath": {
+                "type": "string",
+                "description": "Thư mục PowerShell chạy lệnh. Khác với ${ws}: có thể là thư mục con, đường dẫn tuyệt đối, tương đối hoặc ~."
+              },
+              "delay": {
+                "type": "number",
+                "default": 500,
+                "minimum": 0,
+                "maximum": 600000,
+                "description": "Số mili giây chờ sau startupCommand trước khi dán pasteText. Mặc định 500ms nếu không ghi."
+              }
+            }
+          },
+          "markdownDescription": "Danh sách các bộ Quick Run. Mỗi bộ gồm `title`, `startupCommand`, `pasteText`, `workspacePath` và `delay` (ms, mặc định 500). Bảng mở PowerShell ở trạng thái chờ; chỉ khi chọn bộ từ dropdown thì bộ đó chạy, và mọi lệnh trước đó bị hủy bằng Ctrl+C. `${ws}` luôn là VS Code workspaceFolder, còn `workspacePath` là nơi PowerShell thực thi."
+        },
+        "quickRun.pasteDelayMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 0,
+          "maximum": 600000,
+          "order": 5,
+          "deprecationMessage": "Không còn dùng: extension không tự động dán nữa. Hãy chọn bộ trong dropdown.",
+          "markdownDescription": "Thiết lập cũ, giữ lại để tương thích. Không có tự động dán; chỉ chạy khi chọn bộ."
+        },
+        "quickRun.autoPaste": {
+          "type": "boolean",
+          "default": true,
+          "order": 6,
+          "deprecationMessage": "Không còn dùng: extension không tự động chạy gì lúc mở panel. Hãy chọn bộ trong dropdown.",
+          "markdownDescription": "Thiết lập cũ, giữ lại để tương thích. Không có tự động dán; chỉ chạy khi chọn bộ."
+        },
+        "quickRun.pressEnter": {
+          "type": "boolean",
+          "default": false,
+          "order": 7,
+          "markdownDescription": "Gửi thêm phím Enter sau khi dán để chạy dòng lệnh ngay. Mặc định tắt để bạn kiểm tra dòng lệnh trước khi chạy."
+        },
+        "quickRun.pasteText": {
+          "type": "string",
+          "default": "Write-Host \"Workspace: ${ws}\"",
+          "order": 8,
+          "deprecationMessage": "Đã thay bằng quickRun.items. Chỉ dùng để tương thích với cấu hình cũ.",
+          "markdownDescription": "Thiết lập cũ, chỉ được dùng khi chưa có `quickRun.items`. Extension ghép nó thành một bộ Quick Run."
+        },
+        "quickRun.startupCommand": {
+          "type": "string",
+          "default": "",
+          "order": 9,
+          "deprecationMessage": "Đã thay bằng quickRun.items. Chỉ dùng để tương thích với cấu hình cũ.",
+          "markdownDescription": "Thiết lập cũ, chỉ được dùng khi chưa có `quickRun.items`. Extension ghép nó thành một bộ Quick Run."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "integration": "node scripts/run-integration.mjs",
+    "integration:vsix": "node scripts/run-packaged-integration.mjs",
+    "package": "vsce package --allow-missing-repository",
+    "vscode:prepublish": "npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/vscode": "1.106.0",
+    "@vscode/vsce": "4.1.1",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/addon-web-links": "0.12.0",
+    "@xterm/xterm": "6.0.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
